@@ -33,6 +33,7 @@ h1{margin:14px 0 0;text-align:center;font-weight:400;font-size:clamp(44px,14.5vw
 #say{position:absolute;left:104px;top:calc(100px + max(12px,env(safe-area-inset-top)));background:#fff;color:#3a1a4a;padding:6px 14px 9px;font-size:22px;box-shadow:0 -3px #2a1238,0 3px #2a1238,3px 0 #2a1238,-3px 0 #2a1238;opacity:0;transform:translateY(8px);transition:.15s;z-index:3}
 #say.on{opacity:1;transform:none}#say::before{content:"";position:absolute;left:-12px;top:-9px;width:12px;height:12px;background:#fff;box-shadow:-3px 0 #2a1238,0 -3px #2a1238}
 #boost{display:flex;justify-content:center;align-items:center;gap:12px}
+#low{display:grid;justify-items:center;gap:12px}#low.off{visibility:hidden}#cant{background:#d92c66;box-shadow:inset 0 3px #ff8fb3,inset 0 -5px #8f1640,0 -3px #2a1238,0 3px #2a1238,3px 0 #2a1238,-3px 0 #2a1238;min-height:44px;padding:6px 18px 10px}
 #boost button.b{width:66px;height:62px;padding:0;position:relative;background:#7a55c8;box-shadow:inset 0 3px #b496f2,inset 0 -5px #4a2f8c,0 -3px #2a1238,0 3px #2a1238,3px 0 #2a1238,-3px 0 #2a1238}
 #boost button.b.on{background:#2a9a9e}#boost .b img{width:40px;margin:-4px auto 0}#boost .b span{position:absolute;right:-7px;bottom:-7px;min-width:26px;background:#fff3e4;color:#4a2408;box-shadow:0 0 0 3px #2a1238;padding:0 4px 3px;line-height:1.3}
 #dlg{position:absolute;inset:0;background:#120a26c4;display:grid;place-items:center;padding:14px;z-index:5;overflow:auto}
@@ -44,13 +45,13 @@ h1{margin:14px 0 0;text-align:center;font-weight:400;font-size:clamp(44px,14.5vw
 .stars{display:flex;justify-content:center;gap:8px}.stars img{width:60px}.stars img:nth-child(2){width:75px;margin-top:-10px}
 .pic{width:152px;margin:0 auto;height:140px;overflow:hidden}.pic img{width:152px}
 .leg{display:grid;grid-template-columns:44px 1fr;gap:8px 12px;text-align:left;align-items:center;line-height:1.2}.leg img{width:44px}
-@media(max-height:620px){#face,#mv{height:70px}h1{font-size:40px}#boost button.b{height:54px}}
+@media(max-height:620px){#face,#mv{height:70px}h1{font-size:40px}#boost button.b{height:50px}#low{gap:8px}}
 @media(prefers-reduced-motion:reduce){.card{animation:none}#say{transition:none}}
 </style></head><body>
 <div id="app"><canvas id="cv"></canvas>
 <div class="scr" id="title"><h1>Духи<br>в ряд</h1><button class="go" id="start">Играть</button></div>
 <div class="scr" id="map" hidden><div class="row"><div class="pill" id="pst"></div><div class="pill" id="pco"></div><div class="sp"></div><button class="ic alt" id="m-help" aria-label="Как играть">?</button><button class="ic alt" id="m-set" aria-label="Настройки"></button></div></div>
-<div class="scr" id="play" hidden><div id="hud"><div id="face"></div><div id="goals"></div><div id="mv"><span>ходы</span><b></b></div></div><div id="say"></div><div class="sp"></div><div id="boost"></div></div>
+<div class="scr" id="play" hidden><div id="hud"><div id="face"></div><div id="goals"></div><div id="mv"><span>ходы</span><b></b></div></div><div id="say"></div><div class="sp"></div><div id="low"><button class="alt" id="cant">Не получается</button><div id="boost"></div></div></div>
 <div id="dlg" hidden></div></div>
 <script>
 // ===== ЛИЧНЫЕ НАСТРОЙКИ ПОДАРКА: меняй текст в кавычках =====
@@ -164,15 +165,17 @@ function portrait(ex){return mk(76,84,a=>{
 const FACE={};for(const e of['idle','blink','happy','kiss','sad'])FACE[e]=portrait(e);
 
 // ---------- Героиня: фигурка для карты ----------
-function chibi(pose){return mk(30,44,a=>{const j=pose==='jump',b=pose==='blink',dy=0;
+function chibi(pose){return mk(30,44,a=>{const j=pose==='jump',w=pose==='w1'?1:pose==='w2'?2:0,hd=w||pose==='hold',b=pose==='blink',dy=0;
   // волосы сзади
   a.E(15,12,10.5,11,HR[1]);for(let y=12;y<31;y++){const o=Math.sin(y/2.4)*1.2;a.R(Math.round(4+o),y,6,1,HR[1]);a.R(Math.round(20-o),y,6,1,HR[1])}
   // ноги
   if(j){a.R(9,33,5,4,'#3c5590');a.R(7,36,5,3,'#3c5590');a.R(16,33,5,3,'#2f4478');a.R(19,35,5,3,'#2f4478');a.R(5,38,5,2,'#fff');a.R(22,38,5,2,'#fff')}
+  else if(w){const u=w===1;a.R(10,33,4,u?4:7,'#3c5590');a.R(16,33,4,u?7:4,'#2f4478');a.R(9,u?37:40,5,2,'#fff');a.R(9,u?39:42,5,1,'#b981f7');a.R(16,u?40:37,5,2,'#e4e4f0');a.R(16,u?42:39,5,1,'#b981f7')}
   else{a.R(10,33,4,7,'#3c5590');a.R(16,33,4,7,'#2f4478');a.R(9,40,5,2,'#fff');a.R(16,40,5,2,'#e4e4f0');a.R(9,42,5,1,'#b981f7');a.R(16,42,5,1,'#b981f7')}
   // худи
   a.P([[10,23],[20,23],[22,34],[8,34]],'#2a2735');a.R(9,32,12,2,'#1a1822');a.R(9,25,2,7,'#413d52');a.L(15,28,15,33,'#8d92a8');
   if(j){a.P([[9,24],[11,27],[5,22],[3,17],[6,17]],'#35313f');a.P([[21,24],[19,27],[25,22],[27,17],[24,17]],'#2a2735');a.R(3,15,3,3,SK[2]);a.R(24,15,3,3,SK[1])}
+  else if(hd){a.P([[7,24],[10,24],[14,29],[14,32],[11,32]],'#413d52');a.P([[23,24],[20,24],[16,29],[16,32],[19,32]],'#1f1c28')}
   else{a.R(6,24,3,8,'#35313f');a.R(21,24,3,8,'#1f1c28');a.R(6,32,3,2,SK[2]);a.R(21,32,3,2,SK[1])}
   a.R(13,21,4,3,SK[1]);a.D([[13,24],[14,25],[17,24],[16,25]],'#dfe5f5');a.D([[15,26,1,3],[14,27,3,1]],'#f2f6ff');
   // лицо
@@ -184,7 +187,8 @@ function chibi(pose){return mk(30,44,a=>{const j=pose==='jump',b=pose==='blink',
   a.L(13,4,8,10,HR[3]);a.L(17,4,22,10,HR[3]);a.L(11,4,7,9,HR[4]);a.L(15,2,15,6,HR[0]);
   for(let y=19;y<33;y++){const o=Math.round(Math.sin(y/2.4)*1.2);a.R(5+o,y,3,1,y>26?HR[3]:HR[2]);a.R(22-o,y,3,1,y>26?HR[3]:HR[2]);if(y>23)a.D([[5+o,y],[24-o,y]],HR[4])}
   a.O(INK)})}
-const HERO={idle:chibi('idle'),blink:chibi('blink'),jump:chibi('jump')};
+const SLEDGE=mk(24,38,a=>{a.R(11,10,3,26,'#c98a4a');a.R(11,10,1,26,'#f2c48a');a.R(13,10,1,26,'#8a5528');a.R(11,29,3,6,'#d92c66');a.R(3,2,18,11,'#8d97b4');a.R(3,2,18,3,'#dfe5f5');a.R(3,10,18,3,'#5d6480');a.R(1,3,3,9,'#aab4cc');a.R(20,3,3,9,'#6a7290');a.R(9,2,7,11,'#f4487f');a.R(9,2,7,3,'#ff9cc0');a.D([[11,6,1,2],[13,6,1,2],[11,7,3,1],[12,8,1,1]],'#fff');a.O(INK)});
+const HERO={w1:chibi('w1'),w2:chibi('w2'),hold:chibi('hold'),idle:chibi('idle'),blink:chibi('blink'),jump:chibi('jump')};
 const GUY=mk(34,46,a=>{a.R(10,35,5,7,'#3a4a78');a.R(17,35,5,7,'#2c3a60');a.R(9,42,6,2,'#fff');a.R(17,42,6,2,'#dfe0ec');
   a.P([[10,24],[22,24],[24,36],[8,36]],'#35528c');a.R(9,34,14,2,'#263e6e');a.R(9,26,2,8,'#4f74b8');a.D([[14,26,1,4],[17,26,1,4]],'#e8ecff');
   a.R(6,25,3,8,'#4366a8');a.R(23,25,3,5,'#2f4a80');a.R(23,29,5,3,'#2f4a80');a.R(6,33,3,2,SK[2]);
@@ -447,6 +451,7 @@ ev.sound=(k,n)=>{if(!AC||!S.snd)return;const t=AC.currentTime+.005;({
  rocket(){noise(t,.35,.22,5000);tone(300,t,.3,'sawtooth',.06,1500)},boom(){noise(t,.5,.55,1400);tone(140,t,.4,'triangle',.4,38)},
  rainbow(){[72,76,79,83,86,91].forEach((x,i)=>tone(nt(x),t+i*.05,.22,'triangle',.14))},fly(){tone(700,t,.35,'triangle',.12,1300)},
  box(){noise(t,.12,.25,2200);tone(220,t,.09,'square',.07,120)},rose(){[76,79,84].forEach((x,i)=>tone(nt(x),t+i*.07,.3,'triangle',.17))},
+ step(){noise(t,.07,.2,900);tone(110,t,.07,'triangle',.2,60)},
  shuffle(){for(let i=0;i<6;i++)noise(t+i*.05,.04,.14,3000)},jump(){tone(320,t,.18,'square',.06,760)},tap(){tone(620,t,.05,'triangle',.16)},
  win(){[72,76,79,84,79,84,88].forEach((x,i)=>{tone(nt(x),t+i*.11,.26,'square',.07);tone(nt(x-12),t+i*.11,.3,'triangle',.14)})},lose(){[67,64,60,55].forEach((x,i)=>tone(nt(x),t+i*.17,.3,'triangle',.17))}
 }[k]||(()=>{}))()};
@@ -456,7 +461,7 @@ ev.buzz=ms=>{try{if(S.snd&&navigator.vibrate)navigator.vibrate(ms)}catch(e){}};
 let BS=1,BXO=0,BYO=0,MS=1,TS=1;const CELL=22;
 function resize(){const r=app.getBoundingClientRect();dpr=Math.min(3,window.devicePixelRatio||1);W=cv.width=Math.round(r.width*dpr);H=cv.height=Math.round(r.height*dpr);MS=W/MW;TS=W/140;
   const w=140,h=Math.ceil(H/TS);bg.shop=shop(w,h);bg.h=h;bg.counter=counter(w);layout()}
-function layout(){if($('play').hidden)return;const a=app.getBoundingClientRect(),t=$('hud').getBoundingClientRect().bottom-a.top,b=$('boost').getBoundingClientRect().top-a.top,av=(b-t-22)*dpr;
+function layout(){if($('play').hidden)return;const a=app.getBoundingClientRect(),t=$('hud').getBoundingClientRect().bottom-a.top,b=$('low').getBoundingClientRect().top-a.top,av=(b-t-22)*dpr;
   BS=Math.min(W/(N*CELL+8),av/(N*CELL+8));const near=Math.round(BS);if(Math.abs(near-BS)<.12&&near<=BS)BS=near;BXO=Math.round((W-N*CELL*BS)/2);BYO=Math.round(t*dpr+11*dpr+(av-N*CELL*BS)/2)}
 addEventListener('resize',resize);
 
@@ -487,7 +492,7 @@ function finale(){S.fin=1;save();ev.sound('win');wait(900).then(()=>dlg(`<h2>${G
 
 // ---------- Партия ----------
 let armed=-1,sel=null,drag=null,hint=null,shake=0,sayT=0,faceNow='',mood='',moodT=0;const fx=[];
-function startLevel(i){show('play');G=newGame(i);G.last=clock;sel=null;armed=-1;hint=null;G.grid.flat().forEach(t=>{if(t){t.y=t.r-N-1-(N-t.r)*.25-Math.random()*.3}});hud();layout();ev.sound('shuffle')}
+function startLevel(i){sm=null;$('low').className='';show('play');G=newGame(i);G.last=clock;sel=null;armed=-1;hint=null;G.grid.flat().forEach(t=>{if(t){t.y=t.r-N-1-(N-t.r)*.25-Math.random()*.3}});hud();layout();ev.sound('shuffle')}
 function hud(){if(!G)return;$('goals').innerHTML=G.goals.map(o=>`<div class="${o.n<=0?'ok':''}">${ico(o.k)}<span>${o.n<=0?'✓'.replace('✓','ок'):o.n}</span></div>`).join('');$('mv').lastElementChild.textContent=G.moves;$('mv').className=G.moves<=5?'low':'';boostBar()}
 const icoC={};const ico=k=>icoC[k]||(icoC[k]=im(gicon(k),GN[k]||'флакон'));
 const boI=BO.map(b=>im(b.i,b.n));
@@ -496,14 +501,43 @@ let bbKey='';function boostBar(){const k=S.b.join()+armed;if(k===bbKey)return;bb
 function useB(i){audio();if(!G||G.busy||G.over)return;ev.sound('tap');sel=null;if(!S.b[i]){const b=BO[i],ok=S.coins>=b.p;return dlg(`<h2>${b.n}</h2><div class="g">${im(b.i)}</div><p>${b.d}</p><p>Цена: ${b.p} ${pl(b.p,'монета','монеты','монет')}. У тебя ${S.coins}.</p><div class="btns">${ok?'<button class="big" data-a="b">Купить</button>':'<p>Монеты дают за пройденные уровни.</p>'}<button class="alt" data-a="x">${ok?'Не сейчас':'Понятно'}</button></div>`,{b(){S.coins-=b.p;S.b[i]++;save();boostBar()}})}
   if(i===2){const g=G;boost(g,2).then(r=>{});S.b[2]--;save();boostBar();return}
   armed=armed===i?-1:i;if(armed>=0)bubble(i?'Куда брызнуть?':'Что разбить?');boostBar()}
+// «Не получается»: героиня с кувалдой
+let sm=null;
+async function smash(){const g=G;audio();if(!g||g.busy||g.over)return;g.busy=g.over=true;g.smash=1;g.stars=1;armed=-1;sel=hint=null;boostBar();$('low').className='off';
+  emote('sad',1600);bubble('Не получается?',1400);sm={t0:clock,cr:0};
+  for(let i=0;i<5;i++){await wait(290);if(g!==G)return;ev.sound('step')}
+  await wait(50);if(g!==G)return;bubble('Ну всё!',1100);await wait(560);if(g!==G)return;
+  sm.cr=1;shake=.4;ev.sound('boom');ev.buzz(60);parts(5,5,['#fff','#ffe59a','#aab4cc'],26,150);
+  for(const t of g.grid.flat())if(t){t.y=t.r-.25-Math.random()*.6;t.vy=0}
+  await wait(1030);if(g!==G)return;
+  shake=.75;ev.sound('boom');ev.sound('rocket');ev.buzz([80,40,160]);sm.fl=clock;sm.cr=2;
+  for(const t of g.grid.flat()){if(!t)continue;const p=at(t.c,t.r),dx=t.c-5,dy=t.r-5.5,d=Math.hypot(dx,dy)||1,v=90+Math.random()*130;
+    fx.push({k:'deb',s:t.sp?SP[t.sp]:t.t===BX?BOX[t.hp-1]:t.t===DR?ROSE:BOT[t.t],x:p.x/BS,y:p.y/BS,vx:dx/d*v,vy:dy/d*v-130,a:0,va:(Math.random()-.5)*14,t:0,l:1.5});parts(t.r,t.c,PC(t.t>=0&&t.t<6?t.t:'b'),4,170);g.score+=10;g.grid[t.r][t.c]=null}
+  g.jelly.forEach(w=>w.fill(0));g.goals.forEach(o=>o.n=0);hud();
+  for(const[r,c,R]of[[5,5,6],[2,2,3],[1,6,3],[6,1,3]]){fx.push({k:'boom',r,c,R,t:0,l:.45});await wait(90);if(g!==G)return}
+  ev.sound('rainbow');emote('happy',4000);bubble('Получилось!',1900);await wait(1900);if(g!==G)return;ev.end(g,true)}
+function drawSmash(){const t=(clock-sm.t0)/1000,k=2*BS,X1=BXO+3*CELL*BS,Y=BYO+6.1*CELL*BS,ez=(a,b,u)=>a+(b-a)*Math.max(0,Math.min(1,u));let x=X1,y=Y,a=-.55,s=HERO.hold;
+  if(t<1.5){x=ez(-34*BS,X1,t/1.5);const st=t/.145|0;s=st%2?HERO.w1:HERO.w2;y-=(st%2)*2*BS;a+=(st%2)*.07}
+  else if(t<1.95)a=ez(-.55,-1.15,(t-1.5)/.3);else if(t<2.45)a=ez(-1.15,1.8,((t-1.95)/.12)**2);
+  else if(t<3)a=ez(1.8,-1.35,(t-2.45)/.35);else if(t<3.75){a=ez(-1.35,1.8,((t-3)/.12)**2)}
+  else{const q=(t-3.75)%.55/.55;y-=Math.sin(q*3.14)*16*BS;s=HERO.jump;a=null}
+  X.fillStyle='#00000055';X.fillRect(x-20*BS,Y-BS,40*BS,3*BS);
+  if(a===null){X.save();X.translate(X1+30*BS,Y);X.rotate(1.35);dr(SLEDGE,-12*k,-30*k,k);X.restore()}
+  dr(s,x-15*k,y-43*k,k);
+  if(a!==null){X.save();X.translate(x,y-13*k);X.rotate(a);dr(SLEDGE,-12*k,-31*k,k);X.restore()}
+  else for(let i=0;i<3;i++){const u=(clock/900+i/3)%1;X.globalAlpha=1-u;dr(HEART,x+(i*22-28)*BS,y-(92+u*34)*BS,BS*1.5);X.globalAlpha=1}
+  if(sm.fl&&clock-sm.fl<170){X.fillStyle='rgba(255,250,225,'+(.9-(clock-sm.fl)/190)+')';X.fillRect(0,0,W,H)}}
+const CRACK=[[[5,5],[4.2,4.1],[4.4,3],[3.1,2.2],[2.9,.9]],[[5,5],[6.1,4.4],[6,3.1],[7.4,2.1]],[[5,5],[3.7,5.5],[2.3,5],[.5,5.9]],[[5,5],[5.5,6.2],[5.1,7.8]],[[5,5],[6.4,5.6],[7.8,5.2]],[[3.7,5.5],[3.2,6.6],[1.8,7.6]],[[4.4,3],[5.2,1.6],[4.9,.2]]];
+function drawCracks(){CRACK.slice(0,sm.cr>1?7:5).forEach(p=>{for(let i=0;i+1<p.length&&(sm.cr>1||i<2);i++){const[x0,y0]=p[i],[x1,y1]=p[i+1],n=22;for(let j=0;j<n;j++){const x=x0+(x1-x0)*j/n,y=y0+(y1-y0)*j/n;if(!(G.mask[y|0]||[])[x|0])continue;const w=(sm.cr>1?3:2)*BS;X.fillStyle='#120a26';X.fillRect(BXO+Math.round(x*CELL)*BS,BYO+Math.round(y*CELL)*BS,w,w);X.fillStyle='#8f7ae0';X.fillRect(BXO+Math.round(x*CELL)*BS,BYO+Math.round(y*CELL)*BS+w,BS,BS)}}})}
 function bubble(t,ms=1300){$('say').textContent=t;$('say').classList.add('on');sayT=clock+ms}
 function emote(m,ms=1200){mood=m;moodT=clock+ms}
 ev.hud=hud;
 ev.say=n=>{if(n==='win'){bubble('Есть! Салют!',2200);emote('happy',5000);return ev.sound('rainbow')}if(n==='shuf')return bubble('Ходов нет, мешаю!');bubble(GIFT.cheers[n]);emote(n>4?'kiss':'happy')};
 ev.end=(g,w)=>{if(g!==G)return;const i=g.li;if(w){const first=i>=S.open,c=(first?20:5)+g.stars*10;S.stars[i]=Math.max(S.stars[i]||0,g.stars);S.coins+=c;if(first){S.open=i+1;if((i+1)%4===0)S.b=S.b.map(x=>x+1)}save();ev.sound('win');
-    dlg(`<h2>Уровень пройден!</h2>${stars(g.stars)}${pic(g.stars>2?'kiss':'happy')}<p>Очки: ${g.score}</p><div class="pill" style="display:inline-flex;color:#fff3e4">${im(COIN)}+${c}</div>${first&&(i+1)%4===0?'<p>Подарок: по одному бонусу каждого вида.</p>':''}<div class="btns"><button class="big" data-a="n">Дальше</button><button class="alt" data-a="r">Ещё раз</button></div>`,
+    dlg(`<h2>${g.smash?'Уровень разбит!':'Уровень пройден!'}</h2>${stars(g.stars)}${pic(g.stars>2?'kiss':'happy')}<p>Очки: ${g.score}</p><div class="pill" style="display:inline-flex;color:#fff3e4">${im(COIN)}+${c}</div>${first&&(i+1)%4===0?'<p>Подарок: по одному бонусу каждого вида.</p>':''}<div class="btns"><button class="big" data-a="n">Дальше</button><button class="alt" data-a="r">Ещё раз</button></div>`,
      {r:()=>startLevel(i),n(){hero.i=i;hero.x=px(i);hero.y=py(i);toMap();if(first)wait(350).then(()=>hopTo(i+1)).then(()=>{if(i+1<NL&&scene==='map'&&!dlgOpen)levelDlg(i+1)})}})}
-  else{ev.sound('lose');emote('sad',4000);const ok=S.coins>=50;dlg(`<h2>Ходы закончились</h2>${pic('sad')}<p>Осталось собрать:</p>${goalsHtml({goals:g.goals.filter(o=>o.n>0)})}<div class="btns">${ok?`<button class="big" data-a="5">Ещё 5 ходов за 50 монет</button>`:''}<button class="${ok?'alt':'big'}" data-a="r">Заново</button><button class="alt" data-a="m">На карту</button></div>`,{5(){S.coins-=50;save();g.moves+=5;g.last=clock;hud()},r:()=>startLevel(i),m:toMap})}};
+  else{ev.sound('lose');emote('sad',4000);const ok=S.coins>=50;dlg(`<h2>Ходы закончились</h2>${pic('sad')}<p>Осталось собрать:</p>${goalsHtml({goals:g.goals.filter(o=>o.n>0)})}<div class="btns">${ok?`<button class="big" data-a="5">Ещё 5 ходов за 50 монет</button>`:''}<button class="alt" data-a="c">Не получается</button><button class="${ok?'alt':'big'}" data-a="r">Заново</button><button class="alt" data-a="m">На карту</button></div>`,{5(){S.coins-=50;save();g.moves+=5;g.last=clock;hud()},c:smash,r:()=>startLevel(i),m:toMap})}};
+$('cant').onclick=()=>{ev.sound('tap');smash()};
 
 const at=(x,y)=>({x:BXO+(x+.5)*CELL*BS,y:BYO+(y+.5)*CELL*BS});
 const PC=k=>typeof k==='number'?PAL[k]:k==='j'?['#fff','#ff9cc8','#e0559a','#ffe3f2']:k==='b'?['#f4487f','#d99a5c','#f2c48a','#a585ea']:k==='l'?['#7cd4e8','#bff4ff','#4aa9c8','#fff']:['#ff5c70','#d92648','#3fc47c','#fff'];
@@ -573,6 +607,7 @@ function drawPlay(dt){const g=G,lv=py(g.li),vh=H/MS,cy=Math.max(0,Math.min(MH-vh
   shake=Math.max(0,shake-dt);X.save();if(shake>0)X.translate(Math.round((Math.random()-.5)*shake*22*dpr),Math.round((Math.random()-.5)*shake*22*dpr));
   const C=CELL*BS;dr(board(),BXO-4*BS,BYO-4*BS,BS);
   for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(g.jelly[r][c])dr(JEL[g.jelly[r][c]-1],BXO+c*C,BYO+r*C,BS);
+  if(sm&&sm.cr)drawCracks();
   if(armed>=0){X.fillStyle=Math.sin(clock/150)>0?'#7cf0ee33':'#7cf0ee1a';for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(g.mask[r][c])X.fillRect(BXO+c*C,BYO+r*C,C,C)}
   if(sel){X.strokeStyle='#ffe59a';X.lineWidth=2*BS;X.strokeRect(BXO+sel.c*C+BS,BYO+sel.r*C+BS,C-2*BS,C-2*BS)}
   if(!g.busy&&!g.over&&!dlgOpen&&!hint&&clock-g.last>6000)hint=findMove(g);if(g.busy)hint=null;
@@ -589,8 +624,10 @@ function drawPlay(dt){const g=G,lv=py(g.li),vh=H/MS,cy=Math.max(0,Math.min(MH-vh
     const cx=BXO+(t.x+.5)*C+ox,by=BYO+(t.y+1)*C-BS+oy;
     dr(s,cx-10*BS*sx,by-20*BS*sy-(1-t.s)*10*BS,BS,sx,sy);if(t.lock)dr(LOCK,BXO+t.x*C,BYO+t.y*C,BS)}
   X.restore();
+  if(sm)drawSmash();
   for(let i=fx.length;i--;){const f=fx[i];f.t+=dt;if(f.t>=f.l){fx.splice(i,1);continue}const t=Math.max(0,f.t/f.l);
     if(f.k==='p'){f.vy+=240*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;X.fillStyle=f.c;X.fillRect(Math.round(f.x*BS),Math.round(f.y*BS),f.z*BS,f.z*BS);continue}
+    if(f.k==='deb'){f.vy+=330*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.a+=f.va*dt;X.save();X.translate(f.x*BS,f.y*BS);X.rotate(f.a);dr(f.s,-10*BS,-10*BS,BS);X.restore();continue}
     if(f.k==='fly'){const e=t*t,x=f.x+(f.X-f.x)*e,y=f.y+(f.Y-f.y)*e-Math.sin(t*3.14)*20*dpr,k=BS*(1-.35*t);dr(f.s,x-f.s.width/2*k,y-f.s.height/2*k,k);continue}
     const p=at(f.c,f.r);X.globalAlpha=1-t*t;
     if(f.k==='row'||f.k==='col'){const v=f.k==='col',s=v?SP.v:SP.h,D=t*N*C,h=(1-t)*12*BS;X.fillStyle='#fff';v?X.fillRect(p.x-h/2,Math.max(BYO,p.y-D),h,Math.min(BYO+N*C,p.y+D)-Math.max(BYO,p.y-D)):X.fillRect(Math.max(BXO,p.x-D),p.y-h/2,Math.min(BXO+N*C,p.x+D)-Math.max(BXO,p.x-D),h);X.fillStyle='#ffe59a';v?X.fillRect(p.x-h,Math.max(BYO,p.y-D),h*2,h/2):X.fillRect(Math.max(BXO,p.x-D),p.y-h,h/2,h*2);for(const q of[-1,1])dr(s,p.x-10*BS+(v?0:q*D),p.y-10*BS+(v?q*D:0),BS)}
